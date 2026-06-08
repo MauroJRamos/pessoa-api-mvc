@@ -1,0 +1,327 @@
+{
+  "info": {
+    "name": "Pessoa API — MVC — Java Elite UNIPDS",
+    "description": "Collection completa para testar o cadastro de pessoas.\n\nBase URL: http://localhost:8080\n\nOrdem de teste sugerida:\n1. Criar Pessoa (válida)\n2. Buscar por ID\n3. Listar todas\n4. Filtrar por nome\n5. Atualizar\n6. Criar CPF duplicado → 409\n7. Criar campos inválidos → 400\n8. Buscar ID inexistente → 404\n9. Deletar\n10. Verificar que foi deletado → 404",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "pessoa_id",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "✅ Criar Pessoa — Válida",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+              "pm.test('Retorna ID', () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.id).to.be.a('number');",
+              "    pm.collectionVariables.set('pessoa_id', body.id);",
+              "});",
+              "pm.test('Nome correto', () => {",
+              "    pm.expect(pm.response.json().nome).to.eql('João da Silva');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"João da Silva\",\n  \"cpf\": \"12345678901\",\n  \"email\": \"joao@email.com\",\n  \"telefone\": \"47991234567\",\n  \"dataNascimento\": \"1990-05-15\",\n  \"logradouro\": \"Rua XV de Novembro\",\n  \"numero\": \"100\",\n  \"bairro\": \"Centro\",\n  \"cidade\": \"Blumenau\",\n  \"estado\": \"SC\",\n  \"cep\": \"89010000\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/pessoas",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "pessoas"]
+        }
+      }
+    },
+    {
+      "name": "✅ Criar Segunda Pessoa",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Maria Oliveira\",\n  \"cpf\": \"98765432100\",\n  \"email\": \"maria@email.com\",\n  \"telefone\": \"47987654321\",\n  \"dataNascimento\": \"1985-11-20\",\n  \"logradouro\": \"Av. Brasil\",\n  \"numero\": \"500\",\n  \"bairro\": \"Velha\",\n  \"cidade\": \"Blumenau\",\n  \"estado\": \"SC\",\n  \"cep\": \"89036000\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/pessoas",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "pessoas"]
+        }
+      }
+    },
+    {
+      "name": "✅ Buscar por ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('ID correto', () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.id).to.eql(parseInt(pm.collectionVariables.get('pessoa_id')));",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/pessoas/{{pessoa_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "pessoas", "{{pessoa_id}}"]
+        }
+      }
+    },
+    {
+      "name": "✅ Listar Todas",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Retorna array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+              "pm.test('Tem pelo menos 1 pessoa', () => {",
+              "    pm.expect(pm.response.json().length).to.be.at.least(1);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/pessoas",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "pessoas"]
+        }
+      }
+    },
+    {
+      "name": "✅ Filtrar por Nome",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Resultado contém João', () => {",
+              "    const pessoas = pm.response.json();",
+              "    pessoas.forEach(p => pm.expect(p.nome.toLowerCase()).to.include('jo'));",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/pessoas?nome=jo",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "pessoas"],
+          "query": [{ "key": "nome", "value": "jo" }]
+        }
+      }
+    },
+    {
+      "name": "✅ Atualizar Pessoa",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Email atualizado', () => {",
+              "    pm.expect(pm.response.json().email).to.eql('joao.novo@email.com');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"João da Silva Atualizado\",\n  \"cpf\": \"12345678901\",\n  \"email\": \"joao.novo@email.com\",\n  \"telefone\": \"47999999999\",\n  \"dataNascimento\": \"1990-05-15\",\n  \"logradouro\": \"Rua Nova\",\n  \"numero\": \"200\",\n  \"bairro\": \"Garcia\",\n  \"cidade\": \"Blumenau\",\n  \"estado\": \"SC\",\n  \"cep\": \"89020000\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/pessoas/{{pessoa_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "pessoas", "{{pessoa_id}}"]
+        }
+      }
+    },
+    {
+      "name": "❌ CPF Duplicado → 409",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 409 Conflict', () => pm.response.to.have.status(409));",
+              "pm.test('Mensagem de conflito', () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.title).to.eql('Conflito de dados');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Outro Joao\",\n  \"cpf\": \"12345678901\",\n  \"email\": \"outro@email.com\",\n  \"telefone\": \"47000000000\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/pessoas",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "pessoas"]
+        }
+      }
+    },
+    {
+      "name": "❌ Dados Inválidos → 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('Retorna erros de validação', () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.title).to.eql('Erro de validação');",
+              "    pm.expect(body.erros).to.be.an('object');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"A\",\n  \"cpf\": \"123\",\n  \"email\": \"email-invalido\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/pessoas",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "pessoas"]
+        }
+      }
+    },
+    {
+      "name": "❌ ID Inexistente → 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));",
+              "pm.test('Mensagem de não encontrado', () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.title).to.eql('Pessoa não encontrada');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/pessoas/99999",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "pessoas", "99999"]
+        }
+      }
+    },
+    {
+      "name": "✅ Deletar Pessoa",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 204 No Content', () => pm.response.to.have.status(204));",
+              "pm.test('Sem corpo na resposta', () => {",
+              "    pm.expect(pm.response.text()).to.be.empty;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{base_url}}/api/v1/pessoas/{{pessoa_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "pessoas", "{{pessoa_id}}"]
+        }
+      }
+    },
+    {
+      "name": "❌ Buscar Deletada → 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 404 após deleção', () => pm.response.to.have.status(404));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/pessoas/{{pessoa_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "pessoas", "{{pessoa_id}}"]
+        }
+      }
+    }
+  ]
+}

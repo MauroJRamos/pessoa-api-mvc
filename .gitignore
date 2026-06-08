@@ -1,0 +1,26 @@
+cat > .gitignore << 'EOF'
+# Maven
+target/
+*.jar
+*.war
+*.class
+
+# IDE - IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# IDE - VS Code
+.vscode/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Variáveis de ambiente (NUNCA sobe isso)
+.env
+*.env
+application-local.properties
+application-local.yml
+EOF
