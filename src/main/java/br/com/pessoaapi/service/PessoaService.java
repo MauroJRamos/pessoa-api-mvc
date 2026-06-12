@@ -1,5 +1,6 @@
 package br.com.pessoaapi.service;
 
+import br.com.pessoaapi.dto.PageResponse;
 import br.com.pessoaapi.dto.PessoaDTO;
 import br.com.pessoaapi.exception.CpfJaCadastradoException;
 import br.com.pessoaapi.exception.PessoaNaoEncontradaException;
@@ -9,6 +10,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 
@@ -68,29 +73,29 @@ public class PessoaService {
         return toResponse(pessoa);
     }
 
-    /**
-     * Lista todas as pessoas cadastradas.
-     * Usamos Stream API (Módulo 4) para converter a lista de Model para Response.
-     */
-    @Transactional(readOnly = true)
-    public List<PessoaDTO.Response> listarTodas() {
-        log.debug("Listando todas as pessoas");
 
-        return pessoaRepository.findAll()
-                .stream()
-                .map(this::toResponse)  // referência de método — equivale a p -> toResponse(p)
-                .toList();              // Java 16+ — imutável, mais limpo que Collectors.toList()
-    }
-
-    /**
-     * Busca pessoas pelo nome (busca parcial, case-insensitive).
-     */
     @Transactional(readOnly = true)
-    public List<PessoaDTO.Response> buscarPorNome(String nome) {
-        return pessoaRepository.findByNomeContainingIgnoreCase(nome)
-                .stream()
-                .map(this::toResponse)
-                .toList();
+    public PageResponse<PessoaDTO.Response> listar(
+            int pagina, int tamanho, String ordenarPor, String direcao,
+            String nome, String cidade) {
+
+        Sort.Direction dir = "desc".equalsIgnoreCase(direcao)
+                ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
+
+        Pageable pageable = PageRequest.of(pagina, tamanho, Sort.by(dir, ordenarPor));
+
+        Page<Pessoa> page;
+
+        if (nome != null && !nome.isBlank()) {
+            page = pessoaRepository.findByNomeContainingIgnoreCase(nome, pageable);
+        } else if (cidade != null && !cidade.isBlank()) {
+            page = pessoaRepository.findByCidadeIgnoreCase(cidade, pageable);
+        } else {
+            page = pessoaRepository.findAll(pageable);
+        }
+
+        return PageResponse.de(page.map(this::toResponse));
     }
 
     /**

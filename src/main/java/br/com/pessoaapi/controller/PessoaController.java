@@ -1,5 +1,6 @@
 package br.com.pessoaapi.controller;
 
+import br.com.pessoaapi.dto.PageResponse;
 import br.com.pessoaapi.dto.PessoaDTO;
 import br.com.pessoaapi.service.PessoaService;
 import jakarta.validation.Valid;
@@ -61,15 +62,16 @@ public class PessoaController {
      * Aceita filtro opcional por nome: GET /api/v1/pessoas?nome=João
      */
     @GetMapping
-    public ResponseEntity<List<PessoaDTO.Response>> listar(
-            @RequestParam(required = false) String nome) {
+    public ResponseEntity<PageResponse<PessoaDTO.Response>> listar(
+            @RequestParam(defaultValue = "0")    int pagina,
+            @RequestParam(defaultValue = "10")   int tamanho,
+            @RequestParam(defaultValue = "nome") String ordenarPor,
+            @RequestParam(defaultValue = "asc")  String direcao,
+            @RequestParam(required = false)      String nome,
+            @RequestParam(required = false)      String cidade) {
 
-        // Se passou o parâmetro ?nome=, filtra. Senão, lista tudo.
-        if (nome != null && !nome.isBlank()) {
-            return ResponseEntity.ok(pessoaService.buscarPorNome(nome));
-        }
-
-        return ResponseEntity.ok(pessoaService.listarTodas());
+        return ResponseEntity.ok(
+                pessoaService.listar(pagina, tamanho, ordenarPor, direcao, nome, cidade));
     }
 
     /**
