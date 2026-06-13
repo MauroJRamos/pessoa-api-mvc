@@ -4,6 +4,9 @@ import br.com.pessoaapi.model.Pessoa;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -34,11 +37,11 @@ public interface PessoaRepository extends JpaRepository<Pessoa, Long> {
     boolean existsByCpfAndIdNot(String cpf, Long id);
 
     // Busca por nome ignorando maiúsculas/minúsculas (busca parcial)
-    List<Pessoa> findByNomeContainingIgnoreCase(String nome);
+    Page<Pessoa> findByNomeContainingIgnoreCase(String nome, Pageable pageable);
 
     // Busca exata por CPF
     Optional<Pessoa> findByCpf(String cpf);
 
     // Busca por cidade
-    List<Pessoa> findByCidadeIgnoreCase(String cidade);
+    Page<Pessoa> findByCidadeIgnoreCase(String cidade, Pageable pageable);
 }

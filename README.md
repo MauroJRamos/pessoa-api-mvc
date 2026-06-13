@@ -38,7 +38,7 @@ mvn spring-boot:run
 | API | http://localhost:8080/api/v1/pessoas |
 | H2 Console | http://localhost:8080/h2-console |
 
-> H2 Console — JDBC URL: \`jdbc:h2:mem:pessoadb\`
+> H2 Console — JDBC URL: \jdbc:h2:mem:pessoadb\
 
 ## Testando a API
 
