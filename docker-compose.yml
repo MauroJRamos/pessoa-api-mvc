@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:14-alpine
+    container_name: pessoadb
+    environment:
+      POSTGRES_DB: pessoadb
+      POSTGRES_USER: pessoa_user
+      POSTGRES_PASSWORD: pessoa_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pessoadb_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pessoa_user -d pessoadb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pessoadb_data:
