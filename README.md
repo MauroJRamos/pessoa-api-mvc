@@ -4,53 +4,106 @@ API REST para gerenciamento de pessoas, desenvolvida com Spring Boot e arquitetu
 ## Tecnologias
 
 - Java 21
-- Spring Boot
+- Spring Boot 3.2.5
 - Spring MVC
-- H2 Database (em memória)
+- Spring Data JPA + Hibernate
+- PostgreSQL 12 (perfil docker)
+- H2 Database em memória (perfil dev)
+- Flyway — versionamento de schema
 - Maven
 
-## 📁 Estrutura do projeto
+## Estrutura do projeto
 ```
 src/
+
 └── main/
-    ├── java/br/com/pessoaapi/
-    │   ├── controller/      # REST controllers
-    │   ├── dto/             # Request e Response (classes internas)
-    │   ├── exception/       # Exceções customizadas + GlobalExceptionHandler
-    │   ├── model/           # Entidade Pessoa (@Entity + validações + auditoria)
-    │   ├── repository/      # PessoaRepository
-    │   └── service/         # Regras de negócio e conversão DTO
-    └── resources/
-        └── application.properties
-pessoa-api-mvc.postman_collection.json  # Importe direto no Postman
+├── java/br/com/pessoaapi/
+│   ├── controller/      # REST controllers
+│   ├── dto/             # Request, Response e PageResponse
+│   ├── exception/       # Exceções customizadas + GlobalExceptionHandler
+│   ├── model/           # Entidade Pessoa (@Entity + validações + auditoria)
+│   ├── repository/      # PessoaRepository (com suporte a Pageable)
+│   └── service/         # Regras de negócio e conversão DTO
+└── resources/
+├── application.properties          # Configurações comuns
+├── application-dev.properties      # Perfil dev (H2)
+├── application-docker.properties   # Perfil docker (PostgreSQL)
+├── data.sql                        # Seed para perfil dev (H2)
+└── db/migration/
+├── V1__create_table_pessoas.sql
+└── V2__seed_pessoas.sql
+docker-compose.yml
+pessoa-api-mvc.postman_collection.json
 ```
 
-## Como executar
+## Perfis de execução
 
+### Perfil dev — H2 em memória (sem Docker)
 
+```bash
 mvn spring-boot:run
+```
 
+### Perfil docker — PostgreSQL local
+
+Requer PostgreSQL instalado e banco criado:
+
+```sql
+CREATE DATABASE pessoadb;
+CREATE USER pessoa_user WITH PASSWORD 'pessoa_pass';
+GRANT ALL PRIVILEGES ON DATABASE pessoadb TO pessoa_user;
+```
+
+Executar com o perfil docker pelo IntelliJ:
+Edit Configurations → Environment variables → `SPRING_PROFILES_ACTIVE=docker`
 
 ## Acessos locais
 
-| Recurso | URL |
-|--------|-----|
-| API | http://localhost:8080/api/v1/pessoas |
-| H2 Console | http://localhost:8080/h2-console |
+| Recurso | URL | Perfil |
+|---------|-----|--------|
+| API | http://localhost:8080/api/v1/pessoas | todos |
+| H2 Console | http://localhost:8080/h2-console | dev |
 
-> H2 Console — JDBC URL: \jdbc:h2:mem:pessoadb\
+H2 Console — JDBC URL: `jdbc:h2:mem:pessoadb`
+
+## Endpoints
+
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| POST | /api/v1/pessoas | Criar pessoa |
+| GET | /api/v1/pessoas/{id} | Buscar por ID |
+| GET | /api/v1/pessoas | Listar com paginação e filtros |
+| PUT | /api/v1/pessoas/{id} | Atualizar pessoa |
+| DELETE | /api/v1/pessoas/{id} | Deletar pessoa |
+
+### Parâmetros de paginação
+
+| Parâmetro | Default | Descrição |
+|-----------|---------|-----------|
+| pagina | 0 | Índice da página (começa em 0) |
+| tamanho | 10 | Registros por página |
+| ordenarPor | nome | Campo para ordenação |
+| direcao | asc | Direção: asc ou desc |
+| nome | — | Filtro parcial por nome |
+| cidade | — | Filtro por cidade |
+
+### Exemplos:
+- GET /api/v1/pessoas?pagina=1&tamanho=5
+- GET /api/v1/pessoas?ordenarPor=criadoEm&direcao=desc
+- GET /api/v1/pessoas?nome=ana&tamanho=5
+- GET /api/v1/pessoas?cidade=Blumenau
 
 ## Testando a API
 
-Coleção do Postman disponível na raiz do projeto:
-\`pessoa-api-mvc.postman_collection.json\` — importe direto no Postman.
+Importe a coleção do Postman disponível na raiz do projeto:
+`pessoa-api-mvc.postman_collection.json`
 
 ## Roadmap
 
-- [ ] Paginação e ordenação na listagem (\`Pageable\`)
-- [ ] Migrar H2 → PostgreSQL com Docker + Flyway
+- [x] CRUD completo de pessoas
+- [x] Validação de campos e tratamento de erros (RFC 7807)
+- [x] Paginação e ordenação na listagem
+- [x] Migrar H2 para PostgreSQL com Flyway
 - [ ] Swagger / OpenAPI
 - [ ] Autenticação JWT
 - [ ] Testes unitários e de integração
-  ''')
-  "
