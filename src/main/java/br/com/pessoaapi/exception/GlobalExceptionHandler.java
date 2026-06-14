@@ -5,6 +5,8 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import io.swagger.v3.oas.annotations.Hidden;
+
 
 import java.time.Instant;
 import java.util.Map;
@@ -31,6 +33,7 @@ import java.util.stream.Collectors;
  * Conexão → Módulo 5 (Exceções): onde capturar, onde lançar.
  * Conexão → Módulo 10 (REST): boas práticas de contrato de erro em APIs.
  */
+@Hidden
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
