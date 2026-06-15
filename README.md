@@ -11,6 +11,8 @@ API REST para gerenciamento de pessoas, desenvolvida com Spring Boot e arquitetu
 - H2 Database em memória (perfil dev)
 - Flyway — versionamento de schema
 - Maven
+- SpringDoc OpenAPI 2.3.0 — Swagger UI
+- JUnit 5 + Mockito + MockMvc — testes
 
 ## Estrutura do projeto
 ```
@@ -63,6 +65,8 @@ Edit Configurations → Environment variables → `SPRING_PROFILES_ACTIVE=docker
 |---------|-----|--------|
 | API | http://localhost:8080/api/v1/pessoas | todos |
 | H2 Console | http://localhost:8080/h2-console | dev |
+| Swagger UI | http://localhost:8080/swagger-ui.html | todos |
+| OpenAPI JSON | http://localhost:8080/v3/api-docs | todos |
 
 H2 Console — JDBC URL: `jdbc:h2:mem:pessoadb`
 
@@ -104,6 +108,6 @@ Importe a coleção do Postman disponível na raiz do projeto:
 - [x] Validação de campos e tratamento de erros (RFC 7807)
 - [x] Paginação e ordenação na listagem
 - [x] Migrar H2 para PostgreSQL com Flyway
-- [ ] Swagger / OpenAPI
+- [X] Swagger / OpenAPI
 - [ ] Autenticação JWT
-- [ ] Testes unitários e de integração
+- [X] Testes unitários e de integração
