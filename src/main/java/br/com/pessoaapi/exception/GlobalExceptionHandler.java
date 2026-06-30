@@ -1,5 +1,6 @@
 package br.com.pessoaapi.exception;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -33,6 +34,7 @@ import java.util.stream.Collectors;
  * Conexão → Módulo 5 (Exceções): onde capturar, onde lançar.
  * Conexão → Módulo 10 (REST): boas práticas de contrato de erro em APIs.
  */
+@Slf4j
 @Hidden
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -89,6 +91,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleGenerico(Exception ex) {
+        log.error("Erro inesperado: {}", ex.getMessage(), ex); // adiciona esse log
         var problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR, "Ocorreu um erro inesperado. Tente novamente.");
         problem.setTitle("Erro interno");
