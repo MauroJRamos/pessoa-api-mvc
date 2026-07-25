@@ -13,6 +13,8 @@ API REST para gerenciamento de pessoas, desenvolvida com Spring Boot e arquitetu
 - Maven
 - SpringDoc OpenAPI 2.3.0 — Swagger UI
 - JUnit 5 + Mockito + MockMvc — testes
+- Spring Security 6 — autenticacao e autorizacao
+- JJWT 0.12.5 — geracao e validacao de JWT
 
 ## Estrutura do projeto
 ```
@@ -58,6 +60,45 @@ GRANT ALL PRIVILEGES ON DATABASE pessoadb TO pessoa_user;
 
 Executar com o perfil docker pelo IntelliJ:
 Edit Configurations → Environment variables → `SPRING_PROFILES_ACTIVE=docker`
+
+## Autenticacao
+
+A API usa JWT com access token (15 min) e refresh token (7 dias). Endpoints protegidos exigem o header:
+
+\`Authorization: Bearer <accessToken>\`
+
+### Usuarios de teste (seed)
+
+| Email | Senha | Role |
+|-------|-------|------|
+| admin@email.com | admin123 | ROLE_ADMIN |
+| user@email.com | user123 | ROLE_USER |
+
+### Regras de acesso
+
+| Endpoint | ROLE_USER | ROLE_ADMIN |
+|----------|-----------|------------|
+| GET /api/v1/pessoas/** | Permitido | Permitido |
+| POST /api/v1/pessoas | Negado (403) | Permitido |
+| PUT /api/v1/pessoas/{id} | Negado (403) | Permitido |
+| DELETE /api/v1/pessoas/{id} | Negado (403) | Permitido |
+| /auth/login, /auth/refresh | Publico | Publico |
+
+### Endpoints de autenticacao
+
+| Metodo | Endpoint | Descricao |
+|--------|----------|-----------|
+| POST | /auth/login | Autentica e retorna access + refresh token |
+| POST | /auth/refresh | Renova o access token usando o refresh token |
+
+Exemplo de login:
+\`\`\`json
+POST /auth/login
+{
+  "email": "admin@email.com",
+  "senha": "admin123"
+}
+\`\`\`
 
 ## Acessos locais
 
@@ -105,9 +146,9 @@ Importe a coleção do Postman disponível na raiz do projeto:
 ## Roadmap
 
 - [x] CRUD completo de pessoas
-- [x] Validação de campos e tratamento de erros (RFC 7807)
-- [x] Paginação e ordenação na listagem
+- [x] Validacao de campos e tratamento de erros (RFC 7807)
+- [x] Paginacao e ordenacao na listagem
 - [x] Migrar H2 para PostgreSQL com Flyway
-- [X] Swagger / OpenAPI
-- [ ] Autenticação JWT
-- [X] Testes unitários e de integração
+- [x] Swagger / OpenAPI
+- [x] Testes unitarios e de integracao
+- [x] Autenticacao JWT com roles e refresh token
